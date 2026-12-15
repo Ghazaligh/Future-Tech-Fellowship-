@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zamfara State Tax Compliance & Risk Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #0f172a; color: #f8fafc; }
+    .card { background-color: #1e293b; border: 1px solid #334155; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+  <div class="max-w-5xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-700 pb-5 mb-6 gap-4">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-teal-400">Future Tech Fellowship • Data Science Capstone</span>
+        <h1 class="text-2xl md:text-3xl font-bold text-white mt-1">Zamfara State Tax Compliance Risk Simulator</h1>
+        <p class="text-slate-400 text-sm mt-1">Interactive Predictive Scoring & Audit Prioritization Tool • By Ghazali Muhammad Bashar</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="applyPreset('low')" class="px-3 py-1.5 rounded-lg bg-emerald-900/50 text-emerald-300 border border-emerald-700 text-xs font-medium hover:bg-emerald-800/60">Low-Risk Retailer</button>
+        <button onclick="applyPreset('med')" class="px-3 py-1.5 rounded-lg bg-amber-900/50 text-amber-300 border border-amber-700 text-xs font-medium hover:bg-amber-800/60">Seasonal Agro</button>
+        <button onclick="applyPreset('high')" class="px-3 py-1.5 rounded-lg bg-rose-900/50 text-rose-300 border border-rose-700 text-xs font-medium hover:bg-rose-800/60">High-Risk Enterprise</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Inputs -->
+      <div class="lg:col-span-6 card rounded-2xl p-6 space-y-5">
+        <h2 class="text-lg font-semibold text-white border-b border-slate-700 pb-3">1. Taxpayer Profile Parameters</h2>
+        
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1">Local Government Area (LGA)</label>
+          <select id="lga" onchange="calculateRisk()" class="w-full rounded-lg bg-slate-900 border border-slate-600 px-3 py-2 text-white focus:border-teal-400 focus:outline-none">
+            <option value="Gusau">Gusau (State Capital Commercial Hub)</option>
+            <option value="Talata Mafara">Talata Mafara</option>
+            <option value="Kaura Namoda">Kaura Namoda</option>
+            <option value="Bakura">Bakura</option>
+            <option value="Bukkuyum">Bukkuyum</option>
+            <option value="Gummi">Gummi</option>
+            <option value="Zurmi">Zurmi</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1">Economic Sector</label>
+          <select id="sector" onchange="calculateRisk()" class="w-full rounded-lg bg-slate-900 border border-slate-600 px-3 py-2 text-white focus:border-teal-400 focus:outline-none">
+            <option value="Retail & Commerce">Retail & Commerce</option>
+            <option value="Agriculture & Agro-Allied">Agriculture & Agro-Allied</option>
+            <option value="Transportation">Transportation</option>
+            <option value="Hospitality & Services">Hospitality & Services</option>
+            <option value="Small-Scale Manufacturing">Small-Scale Manufacturing</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <label class="font-medium text-slate-300">Assessed Tax Amount (NGN)</label>
+            <span id="amountVal" class="font-bold text-teal-400">NGN 1,250,000</span>
+          </div>
+          <input id="amount" type="range" min="50000" max="2500000" step="25000" value="1250000" oninput="calculateRisk()" class="w-full accent-teal-400" />
+          <div class="flex justify-between text-xs text-slate-500 mt-1"><span>NGN 50k</span><span>NGN 1.5M (Threshold)</span><span>NGN 2.5M</span></div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <label class="font-medium text-slate-300">Historical Delay Count (Prior Cycles)</label>
+            <span id="delayVal" class="font-bold text-teal-400">1 Delay</span>
+          </div>
+          <input id="delays" type="range" min="0" max="5" step="1" value="1" oninput="calculateRisk()" class="w-full accent-teal-400" />
+          <div class="flex justify-between text-xs text-slate-500 mt-1"><span>0 (Clean)</span><span>2</span><span>5+ (Chronic)</span></div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <label class="font-medium text-slate-300">Business Age (Years)</label>
+            <span id="ageVal" class="font-bold text-teal-400">6 Years</span>
+          </div>
+          <input id="age" type="range" min="1" max="25" step="1" value="6" oninput="calculateRisk()" class="w-full accent-teal-400" />
+        </div>
+      </div>
+
+      <!-- Right Output -->
+      <div class="lg:col-span-6 card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+        <div>
+          <h2 class="text-lg font-semibold text-white border-b border-slate-700 pb-3">2. Predicted Non-Compliance Risk</h2>
+          
+          <div class="mt-6 text-center p-6 rounded-xl bg-slate-900/90 border border-slate-700">
+            <div class="text-xs uppercase tracking-wider text-slate-400">Default Probability Score</div>
+            <div id="probDisplay" class="text-5xl font-extrabold text-amber-400 my-2">38.0%</div>
+            <span id="tierBadge" class="inline-block px-4 py-1 rounded-full text-xs font-bold bg-amber-900/60 text-amber-300 border border-amber-600">MODERATE RISK TIER</span>
+            <div class="w-full bg-slate-800 rounded-full h-3 mt-5 overflow-hidden">
+              <div id="riskBar" class="bg-amber-400 h-3 rounded-full transition-all duration-300" style="width: 38%"></div>
+            </div>
+          </div>
+
+          <div class="mt-5 p-4 rounded-xl bg-slate-900/60 border border-slate-700">
+            <h3 class="text-sm font-semibold text-teal-400 mb-1">Recommended ZIRS Enforcement Action</h3>
+            <p id="actionText" class="text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center pt-2 border-t border-slate-700">
+          <div class="p-2.5 rounded-lg bg-slate-900/70">
+            <div class="text-xs text-slate-400">Model</div>
+            <div class="text-sm font-bold text-white">Random Forest</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900/70">
+            <div class="text-xs text-slate-400">Recall</div>
+            <div class="text-sm font-bold text-teal-400">86.5%</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900/70">
+            <div class="text-xs text-slate-400">ROC-AUC</div>
+            <div class="text-sm font-bold text-teal-400">0.896</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function applyPreset(type) {
+      if (type === 'low') {
+        document.getElementById('lga').value = 'Zurmi';
+        document.getElementById('sector').value = 'Retail & Commerce';
+        document.getElementById('amount').value = 350000;
+        document.getElementById('delays').value = 0;
+        document.getElementById('age').value = 12;
+      } else if (type === 'med') {
+        document.getElementById('lga').value = 'Talata Mafara';
+        document.getElementById('sector').value = 'Agriculture & Agro-Allied';
+        document.getElementById('amount').value = 1100000;
+        document.getElementById('delays').value = 2;
+        document.getElementById('age').value = 4;
+      } else {
+        document.getElementById('lga').value = 'Gusau';
+        document.getElementById('sector').value = 'Transportation';
+        document.getElementById('amount').value = 2150000;
+        document.getElementById('delays').value = 4;
+        document.getElementById('age').value = 2;
+      }
+      calculateRisk();
+    }
+
+    function calculateRisk() {
+      const lga = document.getElementById('lga').value;
+      const sector = document.getElementById('sector').value;
+      const amount = Number(document.getElementById('amount').value);
+      const delays = Number(document.getElementById('delays').value);
+      const age = Number(document.getElementById('age').value);
+
+      document.getElementById('amountVal').innerText = 'NGN ' + amount.toLocaleString();
+      document.getElementById('delayVal').innerText = delays + (delays === 1 ? ' Delay' : ' Delays');
+      document.getElementById('ageVal').innerText = age + (age === 1 ? ' Year' : ' Years');
+
+      let prob = 0.10 + (delays * 0.14) + (amount > 1500000 ? 0.22 : (amount / 1500000) * 0.06);
+      if (age < 3) prob += 0.06;
+      if (['Bakura', 'Talata Mafara', 'Bukkuyum', 'Gusau'].includes(lga)) prob += 0.03;
+      if (sector === 'Transportation') prob += 0.02;
+      prob = Math.min(0.96, Math.max(0.06, prob));
+      const pct = Math.round(prob * 100);
+
+      const probEl = document.getElementById('probDisplay');
+      const badgeEl = document.getElementById('tierBadge');
+      const barEl = document.getElementById('riskBar');
+      const actionEl = document.getElementById('actionText');
+
+      probEl.innerText = pct + '%';
+      barEl.style.width = pct + '%';
+
+      if (pct < 35) {
+        probEl.className = 'text-5xl font-extrabold text-emerald-400 my-2';
+        badgeEl.className = 'inline-block px-4 py-1 rounded-full text-xs font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-600';
+        badgeEl.innerText = 'LOW RISK TIER';
+        barEl.className = 'bg-emerald-400 h-3 rounded-full transition-all duration-300';
+        actionEl.innerText = 'Standard digital e-invoicing and automated tax clearance certificate issuance. No physical field audit required.';
+      } else if (pct < 65) {
+        probEl.className = 'text-5xl font-extrabold text-amber-400 my-2';
+        badgeEl.className = 'inline-block px-4 py-1 rounded-full text-xs font-bold bg-amber-900/60 text-amber-300 border border-amber-600';
+        badgeEl.innerText = 'MODERATE RISK TIER';
+        barEl.className = 'bg-amber-400 h-3 rounded-full transition-all duration-300';
+        actionEl.innerText = 'Send automated SMS/WhatsApp reminders 14 days before deadline and offer structured installment options aligned with sector cash flow.';
+      } else {
+        probEl.className = 'text-5xl font-extrabold text-rose-400 my-2';
+        badgeEl.className = 'inline-block px-4 py-1 rounded-full text-xs font-bold bg-rose-900/60 text-rose-300 border border-rose-600';
+        badgeEl.innerText = 'HIGH RISK TIER';
+        barEl.className = 'bg-rose-400 h-3 rounded-full transition-all duration-300';
+        actionEl.innerText = 'Flag account for immediate ZIRS compliance officer follow-up and schedule a targeted pre-due field audit to prevent revenue leakage.';
+      }
+    }
+    calculateRisk();
+  </script>
+</body>
+</html>
